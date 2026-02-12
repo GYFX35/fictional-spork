@@ -1,5 +1,8 @@
 from typing import List, Dict
 from omnichain.core.models import Warehouse, Product
+import logging
+
+logger = logging.getLogger(__name__)
 
 class WarehouseTwin:
     def __init__(self, warehouse: Warehouse):
@@ -7,10 +10,12 @@ class WarehouseTwin:
         self.state_history: List[Dict] = []
 
     def update_inventory(self, items: List[Product]):
+        logger.info(f"Updating inventory for warehouse {self.warehouse.id}")
         self.warehouse.inventory = items
         self.record_state("inventory_update")
 
     def record_state(self, event_type: str):
+        logger.debug(f"Recording state for event: {event_type}")
         self.state_history.append({
             "event": event_type,
             "stock_level": len(self.warehouse.inventory),

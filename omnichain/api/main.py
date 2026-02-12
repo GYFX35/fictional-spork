@@ -1,10 +1,18 @@
 from fastapi import FastAPI, HTTPException
+import logging
 from typing import List, Dict, Any
 from omnichain.core.models import Product, Warehouse, Shipment, Location
 from omnichain.incoterms.engine import IncotermEngine
 from omnichain.data.processor import DataProcessor
 from omnichain.digital_twin.warehouse import WarehouseTwin
 from omnichain.ai.forecaster import DemandForecaster, SimpleOptimizer
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+)
+logger = logging.getLogger(__name__)
 
 app = FastAPI(title="OmniChain-AI API")
 
@@ -14,6 +22,7 @@ shipments = []
 
 @app.get("/")
 def read_root():
+    logger.info("Root endpoint accessed")
     return {"message": "Welcome to OmniChain-AI API"}
 
 @app.get("/incoterms/{code}")

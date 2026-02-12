@@ -1,6 +1,9 @@
 import numpy as np
 from sklearn.linear_model import LinearRegression
 from typing import List, Dict
+import logging
+
+logger = logging.getLogger(__name__)
 
 class DemandForecaster:
     def __init__(self):
@@ -9,7 +12,9 @@ class DemandForecaster:
 
     def train(self, historical_demand: List[float]):
         """Trains the model on a simple time series of demand."""
+        logger.info(f"Training forecaster with {len(historical_demand)} data points")
         if len(historical_demand) < 2:
+            logger.warning("Insufficient data for training. At least 2 points required.")
             return False
 
         self.history_len = len(historical_demand)

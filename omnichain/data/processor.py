@@ -1,11 +1,15 @@
 import pandas as pd
 from typing import List, Dict
 from omnichain.core.models import Product
+import logging
+
+logger = logging.getLogger(__name__)
 
 class DataProcessor:
     @staticmethod
     def process_inventory_data(data: List[Dict]) -> pd.DataFrame:
         """Converts raw inventory list to a Pandas DataFrame for analysis."""
+        logger.info(f"Processing inventory data for {len(data)} items")
         df = pd.DataFrame(data)
         if not df.empty and 'weight' in df.columns:
             df['weight_kg'] = df['weight'] * 0.453592  # Example: conversion from lbs to kg

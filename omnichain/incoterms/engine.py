@@ -1,5 +1,8 @@
 from enum import Enum
 from typing import Dict, Any
+import logging
+
+logger = logging.getLogger(__name__)
 
 class IncotermType(str, Enum):
     EXW = "EXW"  # Ex Works
@@ -10,6 +13,7 @@ class IncotermType(str, Enum):
 class IncotermEngine:
     @staticmethod
     def get_responsibilities(incoterm: str) -> Dict[str, Any]:
+        logger.info(f"Retrieving responsibilities for Incoterm: {incoterm}")
         rules = {
             "EXW": {
                 "seller": "Minimal",
@@ -40,6 +44,7 @@ class IncotermEngine:
 
     @staticmethod
     def calculate_costs(incoterm: str, base_cost: float, freight: float, duty: float) -> Dict[str, float]:
+        logger.info(f"Calculating costs for Incoterm: {incoterm}")
         if incoterm.upper() == "EXW":
             return {"seller_cost": 0, "buyer_cost": base_cost + freight + duty}
         elif incoterm.upper() == "FOB":
