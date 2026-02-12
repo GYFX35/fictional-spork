@@ -1,0 +1,51 @@
+from fastapi import FastAPI, HTTPException
+from typing import List, Dict, Any
+from omnichain.core.models import Product, Warehouse, Shipment, Location
+from omnichain.incoterms.engine import IncotermEngine
+from omnichain.data.processor import DataProcessor
+from omnichain.digital_twin.warehouse import WarehouseTwin
+from omnichain.ai.forecaster import DemandForecaster, SimpleOptimizer
+
+app = FastAPI(title="OmniChain-AI API")
+
+# Mock database
+warehouses = {}
+shipments = []
+
+@app.get("/")
+def read_root():
+    return {"message": "Welcome to OmniChain-AI API"}
+
+@app.get("/incoterms/{code}")
+def get_incoterm_info(code: str):
+    info = IncotermEngine.get_responsibilities(code)
+    if "error" in info:
+        raise HTTPException(status_code=404, detail="Incoterm not found")
+    return info
+
+@app.post("/warehouses/", response_model=Warehouse)
+def create_warehouse(warehouse: Warehouse):
+    warehouses[warehouse.id] = warehouse
+    return warehouse
+
+@app.get("/warehouses/{warehouse_id}/twin")
+def get_warehouse_twin(warehouse_id: str):
+    if warehouse_id not in warehouses:
+        raise HTTPException(status_code=404, detail="Warehouse not found")
+    twin = WarehouseTwin(warehouses[warehouse_id])
+    return twin.get_current_state()
+
+@app.post("/ai/forecast")
+def forecast_demand(history: List[float], steps: int = 3):
+    forecaster = DemandForecaster()
+    if forecaster.train(history):
+        predictions = forecaster.predict(steps)
+        return {"predictions": predictions}
+    else:
+        return {"predictions": [SimpleOptimizer.forecast_next(history)] * steps}
+
+@app.post("/data/summarize")
+def summarize_data(items: List[Dict[str, Any]]):
+    df = DataProcessor.process_inventory_data(items)
+    summary = DataProcessor.summarize_stock(df)
+    return summary
