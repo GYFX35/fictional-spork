@@ -42,6 +42,10 @@ def ui_incoterms(request: Request):
 def ui_forecast(request: Request):
     return templates.TemplateResponse(request=request, name="forecast.html")
 
+@app.get("/ui/warehouse", response_class=HTMLResponse)
+def ui_warehouse(request: Request):
+    return templates.TemplateResponse(request=request, name="warehouse.html")
+
 @app.get("/incoterms/{code}")
 def get_incoterm_info(code: str):
     info = IncotermEngine.get_responsibilities(code)
