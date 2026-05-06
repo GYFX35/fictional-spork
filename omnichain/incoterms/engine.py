@@ -16,26 +16,30 @@ class IncotermEngine:
         logger.info(f"Retrieving responsibilities for Incoterm: {incoterm}")
         rules = {
             "EXW": {
-                "seller": "Minimal",
-                "buyer": "Maximum - handles pickup from seller premises",
+                "code": "EXW",
+                "seller": ["Minimal", "Make goods available at premises"],
+                "buyer": ["Maximum", "Handles pickup", "Handles export clearance"],
                 "risk_transfer": "At seller's premises",
                 "transport_cost": "Buyer"
             },
             "FOB": {
-                "seller": "Deliver to port, load on vessel",
-                "buyer": "Main carriage and onward",
+                "code": "FOB",
+                "seller": ["Deliver to port", "Load on vessel", "Export clearance"],
+                "buyer": ["Main carriage (ocean)", "Import clearance", "Onward delivery"],
                 "risk_transfer": "On board the vessel",
                 "transport_cost": "Seller to port, Buyer for ocean"
             },
             "CIF": {
-                "seller": "Main carriage and insurance",
-                "buyer": "Import clearance and onward",
+                "code": "CIF",
+                "seller": ["Main carriage (ocean)", "Insurance", "Export clearance"],
+                "buyer": ["Import clearance", "Unloading", "Onward delivery"],
                 "risk_transfer": "On board the vessel",
                 "transport_cost": "Seller up to destination port"
             },
             "DDP": {
-                "seller": "Door-to-door delivery, all duties paid",
-                "buyer": "Minimal - unloading only",
+                "code": "DDP",
+                "seller": ["Door-to-door delivery", "Export clearance", "Main carriage", "Import duties/taxes"],
+                "buyer": ["Unloading only"],
                 "risk_transfer": "At buyer's premises",
                 "transport_cost": "Seller"
             }

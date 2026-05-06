@@ -3,6 +3,8 @@ uvicorn
 pydantic
 pandas
 scikit-learn
+jinja2
+aiofiles
 numpy
 pytest
 httpx

@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Demand Forecast - OmniChain-AI{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1 class="display-5 fw-bold">AI Demand Forecasting</h1>
+        <p class="lead">Predict future demand based on historical stock or sales data.</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h5 class="card-title">Forecast Configuration</h5>
+                <form id="forecastForm">
+                    <div class="mb-3">
+                        <label for="history" class="form-label">Historical Data (comma-separated values)</label>
+                        <input type="text" class="form-control" id="history" placeholder="10, 15, 20, 25" required>
+                        <div class="form-text">Enter at least 2 values to train the AI model.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="steps" class="form-label">Forecast Steps (Periods)</label>
+                        <input type="number" class="form-control" id="steps" value="3" min="1" max="12">
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Run Forecast</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <div id="results" class="d-none">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Forecast Results</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Step</th>
+                                    <th>Predicted Value</th>
+                                </tr>
+                            </thead>
+                            <tbody id="forecastTable">
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="alert alert-info py-2">
+                        <small><i class="fas fa-info-circle me-2"></i>Results are generated using Linear Regression or Simple Moving Average depending on data volume.</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('forecastForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const historyStr = document.getElementById('history').value;
+    const steps = parseInt(document.getElementById('steps').value);
+    const history = historyStr.split(',').map(v => parseFloat(v.trim())).filter(v => !isNaN(v));
+
+    if (history.length < 1) {
+        alert("Please enter valid historical data");
+        return;
+    }
+
+    try {
+        const response = await fetch('/ai/forecast?steps=' + steps, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(history)
+        });
+
+        const data = await response.json();
+        const tbody = document.getElementById('forecastTable');
+        tbody.innerHTML = data.predictions.map((val, idx) => `
+            <tr>
+                <td>+ ${idx + 1} Period</td>
+                <td class="fw-bold text-success">${val.toFixed(2)}</td>
+            </tr>
+        `).join('');
+
+        document.getElementById('results').classList.remove('d-none');
+    } catch (err) {
+        alert("Error running forecast");
+    }
+});
+</script>
+{% endblock %}

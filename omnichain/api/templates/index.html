@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - OmniChain-AI{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1 class="display-5 fw-bold">OmniChain-AI Dashboard</h1>
+        <p class="lead">Modular supply chain management with integrated AI and Digital Twins.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="feature-icon bg-primary bg-gradient text-white rounded-3 p-3 me-3">
+                        <i class="fas fa-file-contract fa-2x"></i>
+                    </div>
+                    <h3 class="h5 mb-0">Incoterms</h3>
+                </div>
+                <p class="card-text">Automated logic for international commercial terms. Check buyer and seller responsibilities instantly.</p>
+                <a href="/ui/incoterms" class="btn btn-outline-primary">Open Incoterms</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="feature-icon bg-success bg-gradient text-white rounded-3 p-3 me-3">
+                        <i class="fas fa-chart-line fa-2x"></i>
+                    </div>
+                    <h3 class="h5 mb-0">AI Forecasting</h3>
+                </div>
+                <p class="card-text">Predictive analytics for demand forecasting using advanced machine learning models.</p>
+                <a href="/ui/forecast" class="btn btn-outline-success">Open Forecasting</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="feature-icon bg-info bg-gradient text-white rounded-3 p-3 me-3">
+                        <i class="fas fa-clone fa-2x"></i>
+                    </div>
+                    <h3 class="h5 mb-0">Digital Twins</h3>
+                </div>
+                <p class="card-text">Real-time representation and simulation of your supply chain assets and warehouses.</p>
+                <a href="/docs" class="btn btn-outline-info">API Reference</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="p-5 mb-4 bg-light rounded-3 border">
+            <div class="container-fluid py-5">
+                <h2 class="display-6 fw-bold">Ready to optimize?</h2>
+                <p class="col-md-8 fs-4">Explore our API documentation to integrate OmniChain-AI into your existing logistics infrastructure.</p>
+                <a class="btn btn-dark btn-lg" href="/docs" type="button">Explore API</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
