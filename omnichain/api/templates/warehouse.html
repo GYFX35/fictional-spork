@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}Warehouse Digital Twin - OmniChain-AI{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1 class="display-5 fw-bold">Warehouse Digital Twin</h1>
+        <p class="lead">Monitor and manage warehouse capacity and inventory in real-time.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0">Register New Warehouse</h5>
+            </div>
+            <div class="card-body">
+                <form id="warehouseForm">
+                    <div class="mb-3">
+                        <label for="warehouseId" class="form-label">Warehouse ID</label>
+                        <input type="text" class="form-control" id="warehouseId" placeholder="WH-001" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="warehouseName" class="form-label">Location Name</label>
+                        <input type="text" class="form-control" id="warehouseName" placeholder="Central Hub" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="lat" class="form-label">Latitude</label>
+                            <input type="number" step="any" class="form-control" id="lat" value="0" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="lng" class="form-label">Longitude</label>
+                            <input type="number" step="any" class="form-control" id="lng" value="0" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="capacity" class="form-label">Capacity (Units)</label>
+                        <input type="number" class="form-control" id="capacity" value="1000" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Register Warehouse</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-info text-white">
+                <h5 class="card-title mb-0">Digital Twin Status</h5>
+            </div>
+            <div class="card-body">
+                <div id="noWarehouse" class="text-center py-5">
+                    <i class="fas fa-warehouse fa-3x text-muted mb-3"></i>
+                    <p>No warehouse registered yet or selected.</p>
+                </div>
+
+                <div id="twinStatus" class="d-none">
+                    <h3 id="displayWhId" class="h4 mb-3"></h3>
+                    <div class="row mb-4">
+                        <div class="col-sm-6">
+                            <div class="p-3 border rounded bg-light">
+                                <div class="text-muted small">Current Inventory</div>
+                                <div id="invCount" class="h3 mb-0">0</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="p-3 border rounded bg-light">
+                                <div class="text-muted small">Capacity</div>
+                                <div id="capCount" class="h3 mb-0">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6>Utilization</h6>
+                    <div class="progress mb-4" style="height: 25px;">
+                        <div id="utilBar" class="progress-bar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button id="refreshTwin" class="btn btn-outline-info">
+                            <i class="fas fa-sync-alt me-2"></i>Refresh Twin Data
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentWhId = null;
+
+document.getElementById('warehouseForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const warehouse = {
+        id: document.getElementById('warehouseId').value,
+        location: {
+            id: 'LOC-' + document.getElementById('warehouseId').value,
+            name: document.getElementById('warehouseName').value,
+            latitude: parseFloat(document.getElementById('lat').value),
+            longitude: parseFloat(document.getElementById('lng').value)
+        },
+        capacity: parseFloat(document.getElementById('capacity').value),
+        inventory: []
+    };
+
+    try {
+        const response = await fetch('/warehouses/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(warehouse)
+        });
+
+        if (response.ok) {
+            currentWhId = warehouse.id;
+            updateTwinDisplay();
+            // Using a more subtle way to show success could be better, but keeping it simple for now
+            console.log("Warehouse registered successfully");
+        } else {
+            const error = await response.json();
+            alert("Error: " + (error.detail || "Could not register warehouse"));
+        }
+    } catch (err) {
+        alert("Network error or invalid data");
+    }
+});
+
+async function updateTwinDisplay() {
+    if (!currentWhId) return;
+
+    try {
+        const response = await fetch(`/warehouses/${currentWhId}/twin`);
+        if (!response.ok) throw new Error('Failed to fetch twin data');
+
+        const data = await response.json();
+
+        document.getElementById('displayWhId').textContent = "Warehouse: " + data.warehouse_id;
+        document.getElementById('invCount').textContent = data.current_inventory_count;
+        document.getElementById('capCount').textContent = data.capacity;
+
+        const utilPercent = (data.utilization * 100).toFixed(1);
+        const utilBar = document.getElementById('utilBar');
+        utilBar.style.width = utilPercent + '%';
+        utilBar.textContent = utilPercent + '%';
+        utilBar.setAttribute('aria-valuenow', utilPercent);
+
+        if (data.utilization > 0.9) utilBar.className = 'progress-bar bg-danger';
+        else if (data.utilization > 0.7) utilBar.className = 'progress-bar bg-warning';
+        else utilBar.className = 'progress-bar bg-success';
+
+        document.getElementById('noWarehouse').classList.add('d-none');
+        document.getElementById('twinStatus').classList.remove('d-none');
+    } catch (err) {
+        console.error("Error fetching twin data", err);
+    }
+}
+
+document.getElementById('refreshTwin').addEventListener('click', updateTwinDisplay);
+</script>
+{% endblock %}
